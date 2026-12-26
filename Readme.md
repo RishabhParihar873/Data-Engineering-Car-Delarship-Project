@@ -6,7 +6,7 @@ An end-to-end, metadata-driven data engineering pipeline built on Microsoft Azur
 ---
 
 ## 🏗️ Architecture
-![Pipeline Architecture](images/architecture_diagram.png)
+![Pipeline Architecture](images/architecture_diagram.png.jpg)
 
 ---
 
@@ -22,14 +22,17 @@ An end-to-end, metadata-driven data engineering pipeline built on Microsoft Azur
 ## 🔄 Pipeline Workflow & Data Modeling
 1. **Incremental Ingestion (ADF + Azure SQL):**
    * Uses a watermark control table in Azure SQL Database (`last_load` vs. `current_load`) to dynamically fetch only newly arrived records from the source into ADLS Gen2 (**Bronze** layer), followed by a Stored Procedure (`watermarkUpdate`) to update the high-watermark timestamp.
-   * ![ADF Pipeline](images/adf_pipeline.png)
+   * ![ADF Pipeline](images/adf_monitor_success.png.png)
 2. **Data Cleansing & Enrichment (Silver Layer):**
    * PySpark notebooks in Databricks standardize schemas, handle null values, deduplicate records, and write cleaned Delta tables to the **Silver** container.
 3. **Dimensional Modeling (Gold Layer - Star Schema):**
    * Built surrogate keys and modeled the business data into a **Star Schema** managed via **Unity Catalog**:
      * **Fact Table:** `fact_sales` (`Revenue`, `Units_sold`, foreign keys)
      * **Dimension Tables:** `dim_branch`, `dim_dealer`, `dim_model`, `dim_date`
-   * ![Gold Star Schema](images/databricks_gold_tables.png)
+   * ![Gold Star Schema](images/databricks_gold_tables.png.jpg)
+4. **End-to-End Workflow Orchestration:**
+   * Chained and automated the Silver and Gold transformation notebooks into a multi-task **Databricks Workflow** for reliable execution.
+   * ![Databricks Workflow](images/databricks_workflow.png.jpg)
 
 ---
 
